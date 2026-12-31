@@ -24,13 +24,18 @@ jobs:
         with:
           fetch-depth: 0
       - name: Apply patch on upstream base
+        env:
+          UPSTREAM: ${{ inputs.upstream }}
+          BASE: ${{ inputs.base }}
+          BRANCH: ${{ inputs.branch }}
+          MESSAGE: ${{ inputs.message }}
         run: |
           git config user.name "buddha2541"
           git config user.email "buddha2541@users.noreply.github.com"
           cp fix.patch /tmp/fix.patch
-          git remote add upstream "https://github.com/${{ inputs.upstream }}.git"
-          git fetch upstream "${{ inputs.base }}"
-          git checkout -B "${{ inputs.branch }}" "upstream/${{ inputs.base }}"
+          git remote add upstream "https://github.com/$UPSTREAM.git"
+          git fetch upstream "$BASE"
+          git checkout -B "$BRANCH" "upstream/$BASE"
           git apply --index /tmp/fix.patch || git apply --3way --index /tmp/fix.patch
-          git commit -m "${{ inputs.message }}"
-          git push -f origin "${{ inputs.branch }}"
+          git commit -m "$MESSAGE"
+          git push -f origin "$BRANCH"
